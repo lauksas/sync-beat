@@ -1,0 +1,320 @@
+openapi: 3.0.3
+info:
+  title: SyncBeat API
+  description: API for SyncBeat - Multi-Language YouTube Watch Party
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api
+    description: Local development server
+  - url: https://api.syncbeat.com/api
+    description: Production server
+paths:
+  /auth/register:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: Invalid input
+  /auth/login:
+    post:
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Unauthorized
+  /auth/confirm:
+    post:
+      summary: Confirm email
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Email confirmed
+        '400':
+          description: Invalid token
+  /sessions:
+    post:
+      summary: Create a new session
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+  /sessions/{sessionId}/join:
+    post:
+      summary: Join a session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinRequest'
+      responses:
+        '200':
+          description: Joined successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JoinResponse'
+        '404':
+          description: Session not found
+  /sessions/{sessionId}/songs:
+    post:
+      summary: Add a song to the playlist
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddSongRequest'
+      responses:
+        '201':
+          description: Song added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SongResponse'
+        '403':
+          description: Forbidden (not a guest or host)
+  /sessions/{sessionId}/playlist/reorder:
+    put:
+      summary: Reorder the playlist (host only)
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderRequest'
+      responses:
+        '200':
+          description: Playlist reordered
+        '403':
+          description: Forbidden (not host)
+  /sessions/{sessionId}/playlist/clear:
+    delete:
+      summary: Clear the playlist (host only)
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Playlist cleared
+        '403':
+          description: Forbidden (not host)
+  /users/{userId}/nickname:
+    put:
+      summary: Update user nickname
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateNicknameRequest'
+      responses:
+        '200':
+          description: Nickname updated
+        '403':
+          description: Forbidden
+  /users/{userId}/profile-picture:
+    put:
+      summary: Update user profile picture
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UpdatePfpRequest'
+      responses:
+        '200':
+          description: Profile picture updated
+        '403':
+          description: Forbidden
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    RegisterRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 10
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: '#/components/schemas/UserResponse'
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        nickname:
+          type: string
+        role:
+          type: string
+          enum: [AnonymousGuest, LoggedInGuest, GuestHost, LoggedInHost]
+        profilePictureUrl:
+          type: string
+    SessionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        qrCodeUrl:
+          type: string
+        host:
+          $ref: '#/components/schemas/UserResponse'
+        guests:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserResponse'
+        playlist:
+          type: array
+          items:
+            $ref: '#/components/schemas/SongResponse'
+    JoinRequest:
+      type: object
+      properties:
+        nickname:
+          type: string
+        profilePictureUrl:
+          type: string
+    JoinResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/UserResponse'
+        session:
+          $ref: '#/components/schemas/SessionResponse'
+    AddSongRequest:
+      type: object
+      required:
+        - youtubeUrl
+      properties:
+        youtubeUrl:
+          type: string
+          format: uri
+    SongResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        youtubeUrl:
+          type: string
+        title:
+          type: string
+        addedBy:
+          $ref: '#/components/schemas/UserResponse'
+    ReorderRequest:
+      type: object
+      required:
+        - songIds
+      properties:
+        songIds:
+          type: array
+          items:
+            type: string
+    UpdateNicknameRequest:
+      type: object
+      required:
+        - nickname
+      properties:
+        nickname:
+          type: string
+    UpdatePfpRequest:
+      type: object
+      required:
+        - file
+      properties:
+        file:
+          type: string
+          format: binary

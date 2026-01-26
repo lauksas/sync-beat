@@ -1,0 +1,177 @@
+asyncapi: 2.6.0
+info:
+  title: SyncBeat WebSocket API
+  description: Real-time WebSocket events for SyncBeat - Multi-Language YouTube Watch Party
+  version: 1.0.0
+servers:
+  local:
+    url: ws://localhost:8080/ws
+    protocol: stomp
+    description: Local development WebSocket server
+  production:
+    url: wss://api.syncbeat.com/ws
+    protocol: stomp
+    description: Production WebSocket server
+channels:
+  /topic/session/{sessionId}/song-added:
+    description: Notifies when a song is added to the playlist
+    parameters:
+      sessionId:
+        description: The ID of the watch party session
+        schema:
+          type: string
+    subscribe:
+      message:
+        $ref: '#/components/messages/SongAddedMessage'
+  /topic/session/{sessionId}/queue-reordered:
+    description: Notifies when the playlist is reordered
+    parameters:
+      sessionId:
+        description: The ID of the watch party session
+        schema:
+          type: string
+    subscribe:
+      message:
+        $ref: '#/components/messages/QueueReorderedMessage'
+  /topic/session/{sessionId}/user-joined:
+    description: Notifies when a user joins the session
+    parameters:
+      sessionId:
+        description: The ID of the watch party session
+        schema:
+          type: string
+    subscribe:
+      message:
+        $ref: '#/components/messages/UserJoinedMessage'
+  /topic/session/{sessionId}/user-left:
+    description: Notifies when a user leaves the session
+    parameters:
+      sessionId:
+        description: The ID of the watch party session
+        schema:
+          type: string
+    subscribe:
+      message:
+        $ref: '#/components/messages/UserLeftMessage'
+  /topic/session/{sessionId}/playback-state:
+    description: Syncs the playback state (seek-time, play/pause)
+    parameters:
+      sessionId:
+        description: The ID of the watch party session
+        schema:
+          type: string
+    subscribe:
+      message:
+        $ref: '#/components/messages/PlaybackStateMessage'
+components:
+  messages:
+    SongAddedMessage:
+      name: songAdded
+      title: Song Added Event
+      summary: Event triggered when a song is added to the playlist
+      payload:
+        $ref: '#/components/schemas/SongAddedPayload'
+    QueueReorderedMessage:
+      name: queueReordered
+      title: Queue Reordered Event
+      summary: Event triggered when the playlist order is changed
+      payload:
+        $ref: '#/components/schemas/QueueReorderedPayload'
+    UserJoinedMessage:
+      name: userJoined
+      title: User Joined Event
+      summary: Event triggered when a user joins the session
+      payload:
+        $ref: '#/components/schemas/UserJoinedPayload'
+    UserLeftMessage:
+      name: userLeft
+      title: User Left Event
+      summary: Event triggered when a user leaves the session
+      payload:
+        $ref: '#/components/schemas/UserLeftPayload'
+    PlaybackStateMessage:
+      name: playbackState
+      title: Playback State Event
+      summary: Event for syncing playback state
+      payload:
+        $ref: '#/components/schemas/PlaybackStatePayload'
+  schemas:
+    SongAddedPayload:
+      type: object
+      properties:
+        song:
+          $ref: '#/components/schemas/Song'
+        addedBy:
+          $ref: '#/components/schemas/User'
+    QueueReorderedPayload:
+      type: object
+      properties:
+        playlist:
+          type: array
+          items:
+            $ref: '#/components/schemas/Song'
+    UserJoinedPayload:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        session:
+          $ref: '#/components/schemas/Session'
+    UserLeftPayload:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        session:
+          $ref: '#/components/schemas/Session'
+    PlaybackStatePayload:
+      type: object
+      properties:
+        currentTime:
+          type: number
+          description: Current seek time in seconds
+        isPlaying:
+          type: boolean
+          description: Whether the video is playing or paused
+        songId:
+          type: string
+          description: ID of the currently playing song
+    Song:
+      type: object
+      properties:
+        id:
+          type: string
+        youtubeUrl:
+          type: string
+          format: uri
+        title:
+          type: string
+        addedBy:
+          $ref: '#/components/schemas/User'
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        nickname:
+          type: string
+        role:
+          type: string
+          enum: [AnonymousGuest, LoggedInGuest, GuestHost, LoggedInHost]
+        profilePictureUrl:
+          type: string
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+        host:
+          $ref: '#/components/schemas/User'
+        guests:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        playlist:
+          type: array
+          items:
+            $ref: '#/components/schemas/Song'
