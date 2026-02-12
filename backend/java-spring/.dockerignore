@@ -1,0 +1,76 @@
+# .dockerignore - Exclude files from Docker build context
+# This speeds up builds and reduces image size
+
+# Build output
+target/
+!target/*.jar
+
+# IDE files
+.idea/
+.vscode/
+.vfox/
+*.iml
+*.iws
+*.ipr
+.settings/
+.classpath
+.project
+.factorypath
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Docker
+Containerfile
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Documentation (not needed in container)
+*.md
+docs/
+
+# Test files (not needed in container)
+src/test/
+
+# Maven local repository
+.m2/
+
+# Logs
+logs/
+*.log
+
+# Environment files (keep secrets out!)
+.env
+.env.local
+.env.*.local
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*~
+
+# Package files (we build from source)
+*.jar
+*.war
+
+# Coverage reports
+coverage/
+.nyc_output/
+
+# CI/CD files
+.github/
+.gitlab-ci.yml
+Jenkinsfile
+
+# Other build tools
+node_modules/
+npm-debug.log
+yarn-error.log
