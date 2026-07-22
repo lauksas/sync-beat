@@ -8,7 +8,7 @@
 		<version>3.5.10</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.java</groupId>
+	<groupId>com.syncbeat</groupId>
 	<artifactId>sync_beat</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>SyncBeat</name>

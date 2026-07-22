@@ -1,4 +1,4 @@
-package com.java.sync_beat;
+package com.syncbeat.sync_beat;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
