@@ -87,6 +87,16 @@ Every implementation folder must contain a `Containerfile`.
 docker build -t syncbeat-backend-java ./backend/java-spring/
 ```
 
+### Environment Configuration (Java Spring)
+The `.env.*` files are git-ignored, so create your local one from the example:
+
+```bash
+cd backend/java-spring
+cp .env.example .env.dev
+```
+
+`docker-compose.yml` reads `.env.dev`, and running locally with the `dev` profile (`./mvnw spring-boot:run`) imports it too. Real environment variables always override the file.
+
 ### E2E Testing (The 'Adios' Standard)
 All backend versions must pass the Node.js/Adios test suite located in `/e2e-testing/`. This ensures parity across languages.
 
